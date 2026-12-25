@@ -1,0 +1,4 @@
+interface:
+  display_name: "穿搭组照摄影师 V4.4"
+  short_description: "智能选景、分级混合调色、同底片试拍，四轮核查人体比例、步态和组照连续性"
+  default_prompt: "用 $fashion-portrait-series 按参考图生成穿搭写真，默认智能选景与调色，保持人物、配饰和空间连续，检查头肩与手脚、步态和服装长度，逐张及整组验收。"

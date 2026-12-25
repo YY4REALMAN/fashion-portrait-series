@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.env*
+*.zip
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.jfif
+!assets/guides/**/*.png
+assets/angles/*
+!assets/angles/A??.json
