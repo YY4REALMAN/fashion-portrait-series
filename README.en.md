@@ -2,9 +2,9 @@
 
 [简体中文](README.md) · **English**
 
-> **Codex Skill · V4.4**　|　13 shot presets　·　10 color looks　·　4 review passes
+> **Codex Skill · V4.5**　|　13 A presets + 7 B shots　·　10 color looks　·　4 review passes
 
-Turn a portrait and an outfit reference into a photo series that feels like one day with the same person. Start with two frames to check likeness and proportions, or compare three color treatments on a single source image before shooting the series.
+Create a portrait series with one consistent person or plan a garment-focused set for a shopping post. Portrait is the default. Choose commerce for apparel.
 
 | A01 · Across the table | A04 · Full length | A07 · By the wall |
 | :---: | :---: | :---: |
@@ -12,7 +12,48 @@ Turn a portrait and an outfit reference into a photo series that feels like one 
 
 *These diagrams show framing and posture. The public package contains no original portrait photos.*
 
-[Install](#install) · [First shoot](#first-shoot) · [Shot library](#shot-library) · [Color grading](#color-grading) · [Review and repairs](#review-and-repairs) · [Scripts and troubleshooting](#scripts-and-troubleshooting)
+[Modes](#two-shooting-modes) · [Install](#install) · [First shoot](#first-shoot) · [Shot library](#shot-library) · [Color grading](#color-grading) · [Review and repairs](#review-and-repairs) · [Scripts and troubleshooting](#scripts-and-troubleshooting)
+
+## Two shooting modes
+
+| | Portrait · portrait (default) | Apparel · commerce |
+| --- | --- | --- |
+| Use | Personal portraits, recurring characters, travel outfits | Product styling, on-model views and shopping posts |
+| Input | Character sheet or face, optional outfit | Front product photo, optional model, side, back and detail views |
+| Full set | Seven separate 9:16 images, F02 candid phone style | Seven separate 3:4 images, F03 garment first |
+| Test pair | Face and hands, then full length | B02 front and B06 detail |
+| Review | Likeness, movement, mood and location continuity | Color, length, cut, construction and source evidence |
+
+Portrait is the default. Clothing references or a mention of Xiaohongshu alone do not change modes. Ask for apparel marketing, product presentation or a B shot to switch. Override the count and aspect ratio as needed. A color proof still defaults to three versions of a single source frame.
+
+~~~text
+$fashion-portrait-series
+Use commerce mode. Image 1 shows the front, 2 the back, 3 the cuff and 4 the model.
+Make seven 3:4 images for a shopping post. Keep the original color and garment length.
+Keep accessories clear of the product. Replace the missing side view with a front
+variation and tell me which frame changed.
+~~~
+
+| ID | Product shot | Check |
+| --- | --- | --- |
+| B01 | Cover | Clear silhouette and full product |
+| B02 | Full front | Shoulders, waist and length |
+| B03 | Side | Seams, drape and slits |
+| B04 | Back | Neckline, panels and closures |
+| B05 | Styling crop | Collar, sleeves or waistband |
+| B06 | Detail | Verified texture, hardware and stitching |
+| B07 | Lifestyle | Garment movement during a short step |
+
+With only a product photo, the skill can create an original adult model. Missing evidence for B03, B04 or B06 triggers a labeled front variation in a default set. Explicitly requested views with missing references pause with a `requires_reference` flag until the source is supplied. Plan and review each SKU separately when reusing a model. Check AI styling previews against the real item before publishing. Do not infer fiber content or fit measurements from an image.
+
+**V4.5 retouching and review** — R01 documentary, R02 natural (default), R03 polished portrait and R04 commercial. Retouching is independent of C looks and L intensity. Reviews compare a full-length anchor, scene scale, body structure beneath clothes and gait. Only failed frames are retried, up to two proactive repair rounds. Scripts check annotations and manifests. Visual inspection is still required.
+
+~~~sh
+python scripts/angles.py plan --model ../person.png --retouch R02
+python scripts/angles.py plan --purpose commerce --outfit ../front.jpg --side ../side.jpg --back ../back.jpg --detail ../detail.jpg --ids B01-B07
+~~~
+
+Use `--purpose` for the shoot type and `--mode` for the composition reference method. Override framing with `--aspect 4:5`. These commands only print plans. See [mode and review rules in Chinese](references/modes45.md). The free shot list and A examples below describe portrait mode.
 
 ## Install
 

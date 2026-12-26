@@ -1,5 +1,7 @@
 # 使用和扩充角度库
 
+V4.5 新任务优先按[双模式规则](modes45.md)选择用途、修饰、商品证据和验收字段。下文保留基础流程。
+
 数据源为 assets/angles 下的独立 A编号.json 。公开版 A01–A07 提供构图示意图，A08–A13 提供文字。原图模式在本地未配图时回退到文字。脚本使用 Python 3 与 Pillow，Windows 优先使用 Codex 运行时的 Python，启用 UTF-8。以下示例在技能目录运行，图片用实际绝对路径。读取 JSON 也能直接选片。
 
 - python scripts/angles.py list 列出实时目录。支持 --ids A05 A01 等有序选择。秋日学院风七机位对应 A01 至 A07。A08 至 A13 初始仅文字，后续以库中实际文件为准。
@@ -23,5 +25,5 @@ plan 支持 --face、--body、--skin、--nails 和 --wardrobe，各可传一张�
 - composition_only 是唯一候选构图图路径。hybrid 返回示意图，image 返回机位原照，text 不返回图。无示意图退到文字，free 只取灵感。读取每条实际 mode 和 fallback。notes 是机位原始信息，遇到新场景、新表情或新穿搭时，只取未被覆盖的部分。参考处理见 direction.md。
 - 新角度可以照旧入库。要新增示意图时，参考 joints.json 的 360×640 相对坐标，依次填写头部中心半径及朝向线偏移、肩和胯左右端点、两臂、两腿、道具折线。未入画肢体用空数组。运行 python scripts/build_guides.py 仅补缺图，可传独立预览目录。查看新图，核实支点与边界后再用于生成。不得覆盖用户旧图。
 
-## V4.4 兼容入口
+## V4.5 兼容入口
 不传机位可自由分镜。数量、角色档案、参考位优先级及复盘命令见 [工作流程](workflow-v4.md)。相同编号的多版示意图优先取 plan 返回的 composition_only。

@@ -2,7 +2,7 @@
 from pathlib import Path
 import json, re
 ROLES = ('face','body','skin','nails','wardrobe','toenails','shoes','accessories','master')
-import storyboard
+import storyboard, purpose45
 def flags(cli):
     storyboard.options(cli)
     for r in ROLES:
@@ -33,8 +33,8 @@ def prepare(a,cli,entries):
                 a.locks.pop(r,None)
             elif r!='master' or not overrides:
                 setattr(a,r,paths(r))
-    a.model=a.model or a.face
-    if not a.model: cli.error('请提供 --model、--face 或 --profile')
+    a.model=a.model or a.face or []
+    if not a.model and a.purpose=='portrait': cli.error('请提供 --model、--face 或 --profile')
     a.history_rows=[]
     if a.history and a.history.exists():
         for line in a.history.read_text('utf-8-sig').splitlines():
@@ -44,11 +44,11 @@ def prepare(a,cli,entries):
             except ValueError: pass
     ids=[]
     for token in a.ids or []:
-        m=re.fullmatch(r'A(\d+)[–—~-]A?(\d+)',token.upper())
+        m=re.fullmatch(r'([AB])(\d+)[–—~-](?:\1)?(\d+)',token.upper())
         if m:
-            lo,hi=map(int,m.groups())
+            lo,hi=map(int,m.groups()[1:])
             if lo>hi or hi-lo>=len(entries): cli.error('机位范围无效')
-            ids.extend(f'A{j:02d}' for j in range(lo,hi+1))
+            ids.extend(f'{m[1]}{j:02d}' for j in range(lo,hi+1))
         else: ids.append(token.upper())
     if a.count is not None and a.count<1: cli.error('数量必须为正')
     if ids and a.count and len(ids)!=a.count: cli.error('数量和机位数不符，请按用户意图明确逐张编号')
@@ -97,7 +97,7 @@ def finish(a,row):
     row['locks']=a.locks
     if a.style=='F02' and k.startswith('FRE'):
         row['review']+=' 复查视线缘由、肩线和重心，避免重复摆拍。'
-    row['aspect']='9:16'
+    purpose45.apply(a,row)
     row['prior_checks']=[str(x.get('issue','')) for x in a.history_rows if x.get('shot')==k][-3:]
     full=row['framing']=='full' or (row['framing']=='custom' and k not in ('A12','A13'))
     model=row['identity']
@@ -114,7 +114,12 @@ def finish(a,row):
     def add(role,path):
         if path in chosen: chosen[path].append(role)
         elif len(chosen)<a.limit: chosen[path]=[role]
-    add('model' if not pool.get('face') else 'face',(pool.get('face') or model)[0])
+    if a.purpose=='commerce':
+        for role in row.get('evidence',['outfit']):
+            add(role,pool[role][0])
+        if a.master: order.insert(0,'master')
+    if model and row.get('product_view')!='商品细节':
+        add('model' if not pool.get('face') else 'face',(pool.get('face') or model)[0])
     if pool.get('face') and full and not pool.get('body'): order.insert(3,'model')
     for r in order:
         if pool.get(r) and r not in chosen.get(pool[r][0],[]): add(r,pool[r][0])

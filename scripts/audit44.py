@@ -26,6 +26,15 @@ def inspect(row,root):
     if not t<c<b: raise ValueError('头顶、下巴和地面顺序错误')
     head=c-t
     v['heads']=(b-t)/head
+    v['coverage']=(b-t)/h
+    if row.get('version')=='4.5':
+        if v['coverage']<.67 and not row.get('environmental'):
+            flag('人物占比较低，核实环境留白与视觉身高')
+        for name in ('waist','knee','support_y'):
+            if name in m:
+                v[name]=(coord(m[name],h)-t)/(b-t)
+        if 'waist' in v and 'knee' in v and not 0<v['waist']<v['knee']<1:
+            flag('腰膝标注顺序异常')
     if row.get('proportion')=='slender' and not 7.15<=v['heads']<=8.4:
         flag('复核头肩、发量与躯干比例')
     def span(key):
@@ -59,13 +68,16 @@ def scan(rows,root):
         if r.get('compare'):
             groups.setdefault(r['compare'],[]).append(x)
     for group in groups.values():
-        for k,tol in dict(heads=.08,shoe_head=.13,shoulders=.15,hand=.18,hem=.07).items():
+        for k,tol in dict(heads=.08,shoe_head=.13,shoulders=.15,hand=.18,hem=.07,waist=.045,knee=.05,support_y=.08).items():
             valid=[x for x in group if k in x['metrics']]
             if len(valid)<2: continue
             ref=median(x['metrics'][k] for x in valid)
+            anchors=[x for r,x in zip(rows,results) if r.get('anchor') and x in valid]
+            if len(anchors)>1: raise ValueError('同一比较组只选一个基准')
+            if anchors: ref=anchors[0]['metrics'][k]
             for x in valid:
                 delta=abs(x['metrics'][k]-ref)
-                if delta>(tol if k=='hem' else tol*ref)*(0.5 if len(valid)==2 else 1):
+                if delta>(tol if k in ('hem','waist','knee','support_y') else tol*ref)*(0.5 if len(valid)==2 and not anchors else 1):
                     x['flags'].append('同组差异需对照 '+k)
     for x in results:
         x['metrics']={k:round(v,3) for k,v in x['metrics'].items()}
@@ -76,6 +88,7 @@ def main():
     p.add_argument('manifest',type=Path)
     p.add_argument('--expected',type=int)
     p.add_argument('--final',action='store_true')
+    p.add_argument('--purpose',choices=['portrait','commerce'])
     a=p.parse_args()
     rows=json.loads(a.manifest.read_text('utf-8-sig'))
     results=scan(rows,a.manifest.parent)
@@ -87,8 +100,17 @@ def main():
         import records
         for r,x in zip(rows,results):
             records.validate44(r)
+            if a.purpose and (r.get('purpose')!=a.purpose or r.get('version')!='4.5'):
+                p.error('验收模式或版本不符')
+            if r.get('version')=='4.5':
+                if r['status'] in ('未检查','无法确认','必须返修'):
+                    p.error('未完成验收 '+r['variant'])
+                if r['status']!='通过' and not str(r.get('resolution') or '').strip():
+                    p.error('需解释偏差或遮挡 '+r['variant'])
+                if r['purpose']=='commerce' and (r.get('requires_reference') or r.get('verified') is not True):
+                    p.error('必须逐项核实实际展示的商品信息')
             w,h=x['size']
-            u,v=map(int,r.get('aspect','9:16').split(':'))
+            u,v=map(int,r.get('aspect','3:4' if r.get('purpose')=='commerce' else '9:16').split(':'))
             if min(u,v)<=0 or w*v!=h*u: p.error('画幅不符 '+r['variant'])
             if r.get('posture') in ('站姿','行走'):
                 if r.get('proportion') not in ('slender','original'): p.error('需注明身材模式')

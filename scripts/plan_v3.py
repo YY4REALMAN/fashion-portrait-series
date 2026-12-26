@@ -11,7 +11,7 @@ def flags(parser):
     parser.add_argument('--policy',choices=['strict','adapt','free'],default='strict')
     parser.add_argument('--scene',nargs='+')
     parser.add_argument('--expression',nargs='+')
-    parser.add_argument('--style',default='F02')
+    parser.add_argument('--style')
     parser.add_argument('--closed-mouth',action='store_true')
     parser.add_argument('--no-bag',action='store_true')
 

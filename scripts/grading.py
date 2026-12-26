@@ -1,6 +1,6 @@
 """Group-wide photographic direction and controlled color proofs."""
 import re
-import anatomy44
+import anatomy44, purpose45
 
 def flags(cli):
     parser=cli.add_mutually_exclusive_group()
@@ -30,10 +30,13 @@ def choose(a,cli,cat):
             break
     if a.style in ('F01','F04','F05','F06'):
         first,reason={'F01':'C01','F04':'C02','F05':'C09','F06':'C10'}[a.style],'拍摄方式'+a.style
+    selling=getattr(a,'purpose',None)=='commerce'
+    if selling: first,reason='C01','保留商品原色'
     automatic=('AUTO','智能','智能调色')
     if a.grade_test is not None:
         auto=len(a.grade_test)==1 and a.grade_test[0].upper() in automatic
         codes=list(dict.fromkeys([first,'C10','C04','C09']))[:3] if auto else a.grade_test
+        if auto and selling: codes=['C01','C10','C09']
         a.grade_mode='试拍'
         if not auto: reason='指定试拍'
     elif a.grade.upper() in automatic:
@@ -88,6 +91,7 @@ def expand(a,base):
         row['variant']=f"{base['sequence']:02d}-{base['id']}-{g['code']}_{g['level']}"
         row['output_index']=(base['sequence']-1)*len(a.colors)+j+1
         anatomy44.direct(a,row)
+        purpose45.direct(a,row)
         if a.grade_test:
             row['proof_group']=row['variant'].rsplit('-',1)[0]
             row['proof_action']='建立并保存同一机位中性底片，所有版本直接从底片编辑，锁定脸、动作、服装、空间与构图，仅改变成像。'
@@ -97,5 +101,8 @@ def expand(a,base):
         row['prompt_core']='。'.join(str(x) for x in [
             row['aspect'],a.brief,row['accessories'],a.space,row['scene'],row['style'],
             row.get('state'),row['pose'],row['expression'],row['mouth'],row['contact_plan'],
-            row['anatomy'],row['capture'],row['continuity'],skin,g['recipe'],'保留衣料原色、肤色底调和高光细节，独立照片，无文字水印'] if x)
+            row['anatomy'],row['capture'],row['continuity'],row['skin'],g['recipe'],'保留衣料原色、肤色底调和高光细节，独立照片，无文字水印'] if x)
+        if row.get('requires_reference'):
+            row['prompt_core']=None
+            row['review']+=' 指定视角缺失参考，暂停该帧，补图或允许替代后再生成。'
         yield row

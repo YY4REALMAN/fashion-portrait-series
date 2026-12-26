@@ -5,7 +5,7 @@ from PIL import Image
 sys.dont_write_bytecode=True
 import plan_v3 as v3
 import series_v4 as v4
-import grading
+import grading, purpose45
 
 root = Path(__file__).resolve().parents[1]
 folder = root / "assets" / "angles"
@@ -32,13 +32,14 @@ def main():
     cli.add_argument("--model",type=Path,nargs="+")
     cli.add_argument("--outfit",type=Path)
     cli.add_argument("--ids",nargs="+")
+    purpose45.flags(cli)
     grading.flags(cli)
     v4.flags(cli)
     cli.add_argument("--pose-text",action="store_true")
     v3.flags(cli)
     a = cli.parse_args()
     if a.action=="catalog":
-        print(json.dumps(v3.CAT,ensure_ascii=False,indent=2))
+        print(json.dumps(dict(v3.CAT,product=purpose45.PRODUCT,retouch=purpose45.SKIN),ensure_ascii=False,indent=2))
         return
     entries = load()
     if a.action == "add":
@@ -72,10 +73,21 @@ def main():
                 json.dump(rec,out,ensure_ascii=False)
         print(key,target)
         return
-    ids = a.ids or sorted(entries,key=lambda k:int(k[1:]))
+    if a.action in ('plan','list','check'):
+        entries.update({k:dict(name=v[0],notes=v[2]) for k,v in purpose45.PRODUCT.items()})
+    ids = a.ids or sorted(entries,key=lambda k:(k[0],int(k[1:])))
     if a.action=="plan":
         grading.prepare(a,cli)
+        purpose45.configure(a,cli)
+        for key in purpose45.ALTERNATES:
+            if getattr(a,key): inspect(getattr(a,key))
         ids=v4.prepare(a,cli,entries)
+        for k in ids:
+            if k in purpose45.PRODUCT:
+                role=purpose45.PRODUCT[k][3]
+                extra=getattr(a,role) if role else None
+                if extra and extra.resolve()!=a.outfit.resolve() and a.limit<2:
+                    cli.error('商品视图和正面主图需至少两个参考位')
         v3.settings(a,cli,ids)
         grading.choose(a,cli,v3.CAT)
         framing=json.loads((root/"references"/"framing.json").read_text(encoding="utf8"))
