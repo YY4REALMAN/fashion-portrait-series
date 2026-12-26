@@ -10,3 +10,4 @@ __pycache__/
 !assets/guides/**/*.png
 assets/angles/*
 !assets/angles/A??.json
+.fashion-learning/

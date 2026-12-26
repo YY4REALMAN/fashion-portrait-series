@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · **English**
 
-> **Codex Skill · V4.5**　|　13 A presets + 7 B shots　·　10 color looks　·　4 review passes
+> **Codex Skill · V4.6**　|　13 A presets + 7 B shots　·　10 color looks　·　4 review passes
 
 Create a portrait series with one consistent person or plan a garment-focused set for a shopping post. Portrait is the default. Choose commerce for apparel.
 
@@ -12,7 +12,7 @@ Create a portrait series with one consistent person or plan a garment-focused se
 
 *These diagrams show framing and posture. The public package contains no original portrait photos.*
 
-[Modes](#two-shooting-modes) · [Install](#install) · [First shoot](#first-shoot) · [Shot library](#shot-library) · [Color grading](#color-grading) · [Review and repairs](#review-and-repairs) · [Scripts and troubleshooting](#scripts-and-troubleshooting)
+[Modes](#two-shooting-modes) · [Install](#install) · [First shoot](#first-shoot) · [Shot library](#shot-library) · [Color grading](#color-grading) · [Review and repairs](#review-and-repairs) · [Scripts and troubleshooting](#scripts-and-troubleshooting) · [Photography learning](#photography-learning)
 
 ## Two shooting modes
 
@@ -46,7 +46,7 @@ variation and tell me which frame changed.
 
 With only a product photo, the skill can create an original adult model. Missing evidence for B03, B04 or B06 triggers a labeled front variation in a default set. Explicitly requested views with missing references pause with a `requires_reference` flag until the source is supplied. Plan and review each SKU separately when reusing a model. Check AI styling previews against the real item before publishing. Do not infer fiber content or fit measurements from an image.
 
-**V4.5 retouching and review** — R01 documentary, R02 natural (default), R03 polished portrait and R04 commercial. Retouching is independent of C looks and L intensity. Reviews compare a full-length anchor, scene scale, body structure beneath clothes and gait. Only failed frames are retried, up to two proactive repair rounds. Scripts check annotations and manifests. Visual inspection is still required.
+**V4.6 retouching and review** — R01 documentary, R02 natural (default), R03 polished portrait and R04 commercial. Retouching is independent of C looks and L intensity. Reviews compare a full-length anchor, scene scale, body structure beneath clothes and gait. Only failed frames are retried, up to two proactive repair rounds. Scripts check annotations and manifests. Visual inspection is still required.
 
 ~~~sh
 python scripts/angles.py plan --model ../person.png --retouch R02
@@ -54,6 +54,28 @@ python scripts/angles.py plan --purpose commerce --outfit ../front.jpg --side ..
 ~~~
 
 Use `--purpose` for the shoot type and `--mode` for the composition reference method. Override framing with `--aspect 4:5`. These commands only print plans. See [mode and review rules in Chinese](references/modes45.md). The free shot list and A examples below describe portrait mode.
+
+## Photography learning
+
+Build a notebook for each project. Supply a photograph on its own or include the original prompt, a failed frame and a revision.
+
+| Try asking | What happens |
+| --- | --- |
+| Study these references for framing and daylight. Save locally. | Record observations, recurring patterns, exceptions and a next step. |
+| Compare this prompt with the result. Analyze only, do not save. | Check what appeared, what conflicted and what remains uncertain. |
+| Remember this preference for portraits only. | Apply it to portraits in this project and exclude it from commerce. |
+| Review local failures and propose the next test. | Group findings by purpose and design a single-variable comparison. |
+
+**Future shoots** keep cases, prompts, failures, styles and preferences separate. Only explicitly confirmed preferences and techniques tested through comparison inform planning for the matching mode. Current instructions and product evidence take priority. Ask to skip the notebook for one shoot or retire a preference while retaining history. Learning does not change model weights.
+
+**Privacy** — Choose a private project outside Git and cloud sync folders. Its `.fashion-learning/` folder holds copies in `materials/` and entries in `records/`. Files are unencrypted. The helper runs locally without network access. Ordinary shoots do not automatically collect references. Only general guidance, tooling and synthetic tests belong in the public repository. Image analysis and generation depend on your model service.
+
+Run these commands from the skill directory with the absolute path of your private project in place of PROJECT. See the [workflow and CLI examples](references/learning46.md).
+
+```sh
+python -X utf8 scripts/learn.py summary --project "PROJECT"
+python -X utf8 scripts/learn.py context --project "PROJECT" --scope portrait
+```
 
 ## Install
 
