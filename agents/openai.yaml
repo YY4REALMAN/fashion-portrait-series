@@ -1,4 +1,4 @@
 interface:
-  display_name: "穿搭组照摄影师 V4.6"
-  short_description: "默认人物写真，支持服装带货、逐帧质检、摄影案例学习与本地偏好管理"
+  display_name: "穿搭组照摄影师 V4.7"
+  short_description: "人物写真与服装带货，支持智能电影感、同底片试拍、逐帧质检与本地学习"
   default_prompt: "用 $fashion-portrait-series 按我的参考和用途拍摄，默认人物写真。指定带货时以商品图为准，核对商品颜色、版型和细节，标明缺失参考。"

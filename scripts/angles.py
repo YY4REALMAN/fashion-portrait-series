@@ -5,7 +5,7 @@ from PIL import Image
 sys.dont_write_bytecode=True
 import plan_v3 as v3
 import series_v4 as v4
-import grading, purpose45
+import grading, purpose45, cinema47
 
 root = Path(__file__).resolve().parents[1]
 folder = root / "assets" / "angles"
@@ -34,12 +34,13 @@ def main():
     cli.add_argument("--ids",nargs="+")
     purpose45.flags(cli)
     grading.flags(cli)
+    cinema47.flags(cli)
     v4.flags(cli)
     cli.add_argument("--pose-text",action="store_true")
     v3.flags(cli)
     a = cli.parse_args()
     if a.action=="catalog":
-        print(json.dumps(dict(v3.CAT,product=purpose45.PRODUCT,retouch=purpose45.SKIN),ensure_ascii=False,indent=2))
+        print(json.dumps(dict(v3.CAT,product=purpose45.PRODUCT,retouch=purpose45.SKIN,cinema=cinema47.LOOKS),ensure_ascii=False,indent=2))
         return
     entries = load()
     if a.action == "add":
@@ -90,6 +91,7 @@ def main():
                     cli.error('商品视图和正面主图需至少两个参考位')
         v3.settings(a,cli,ids)
         grading.choose(a,cli,v3.CAT)
+        cinema = cinema47.configure(a,cli,v3.CAT)
         framing=json.loads((root/"references"/"framing.json").read_text(encoding="utf8"))
         details={role:[str(f.resolve()) for f in getattr(a,role) or []]
                  for role in v4.ROLES}
@@ -115,6 +117,7 @@ def main():
                 details={r:details[r] for r in roles if details[r]},
                 framing=scale))
             for row in grading.expand(a,base):
+                cinema47.attach(row, cinema)
                 print(json.dumps(row,ensure_ascii=False))
         else:
             print(k,v["name"],v["notes"],pic or ("构图示意图" if v3.guide_path(k).is_file() else "仅文字"))

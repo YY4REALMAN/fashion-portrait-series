@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · **English**
 
-> **Codex Skill · V4.6**　|　13 A presets + 7 B shots　·　10 color looks　·　4 review passes
+> **Codex Skill · V4.7**　|　13 A presets + 7 B shots　·　10 color looks　·　4 review passes
 
 Create a portrait series with one consistent person or plan a garment-focused set for a shopping post. Portrait is the default. Choose commerce for apparel.
 
@@ -12,7 +12,7 @@ Create a portrait series with one consistent person or plan a garment-focused se
 
 *These diagrams show framing and posture. The public package contains no original portrait photos.*
 
-[Modes](#two-shooting-modes) · [Install](#install) · [First shoot](#first-shoot) · [Shot library](#shot-library) · [Color grading](#color-grading) · [Review and repairs](#review-and-repairs) · [Scripts and troubleshooting](#scripts-and-troubleshooting) · [Photography learning](#photography-learning)
+[Modes](#two-shooting-modes) · [Install](#install) · [First shoot](#first-shoot) · [Shot library](#shot-library) · [Color grading](#color-grading) · [Review and repairs](#review-and-repairs) · [Scripts and troubleshooting](#scripts-and-troubleshooting) · [Photography learning](#photography-learning) · [Cinematic photography](#cinematic-photography)
 
 ## Two shooting modes
 
@@ -46,7 +46,7 @@ variation and tell me which frame changed.
 
 With only a product photo, the skill can create an original adult model. Missing evidence for B03, B04 or B06 triggers a labeled front variation in a default set. Explicitly requested views with missing references pause with a `requires_reference` flag until the source is supplied. Plan and review each SKU separately when reusing a model. Check AI styling previews against the real item before publishing. Do not infer fiber content or fit measurements from an image.
 
-**V4.6 retouching and review** — R01 documentary, R02 natural (default), R03 polished portrait and R04 commercial. Retouching is independent of C looks and L intensity. Reviews compare a full-length anchor, scene scale, body structure beneath clothes and gait. Only failed frames are retried, up to two proactive repair rounds. Scripts check annotations and manifests. Visual inspection is still required.
+**Retouching and review** — R01 documentary, R02 natural (default), R03 polished portrait and R04 commercial. Retouching is independent of C looks and L intensity. Reviews compare a full-length anchor, scene scale, body structure beneath clothes and gait. Only failed frames are retried, up to two proactive repair rounds. Scripts check annotations and manifests. Visual inspection is still required.
 
 ~~~sh
 python scripts/angles.py plan --model ../person.png --retouch R02
@@ -54,6 +54,40 @@ python scripts/angles.py plan --purpose commerce --outfit ../front.jpg --side ..
 ~~~
 
 Use `--purpose` for the shoot type and `--mode` for the composition reference method. Override framing with `--aspect 4:5`. These commands only print plans. See [mode and review rules in Chinese](references/modes45.md). The free shot list and A examples below describe portrait mode.
+
+## Cinematic photography
+
+**Automatic by default.** The skill chooses one look and intensity for the series based on available light, materials and intended use. Portraits typically use M-L1 or M-L2. Commerce defaults to off or subtle to protect product color, texture and cut. Follow-up shots inherit the selection.
+
+| Code | Look | Photographic treatment |
+| --- | --- | --- |
+| M01 | Natural | Quiet distracting highlights while keeping the street recognizable |
+| M02 | Japanese | Use diffuse light to separate skin from pale fabrics |
+| M03 | Hong Kong | Draw local color contrast from existing street and window lights |
+| M04 | European arthouse | Frame the scene with architectural side light and negative space |
+| M05 | Dramatic | Concentrate highlights while keeping dark fabric readable |
+| M06 | Romantic | Soften backlight while retaining hair and eye detail |
+
+**Intensity** — M-L0 off · M-L1 subtle · M-L2 natural · M-L3 pronounced · M-L4 strong. M controls light, depth and lens rendering. C controls grading and R controls retouching. Try M04-L2 with C04-L1 and R02. Switching M off leaves C grading available.
+
+| Ask Codex | Expected output |
+| --- | --- |
+| Shoot a series using automatic cinematic styling | The current mode’s set with a brief rationale |
+| Take a regular test pair with M04 at M-L2 | Two shots with one treatment |
+| Compare cinematic looks on this photo | Three looks at a fixed intensity on one master |
+| Compare M05-L1, M05-L2 and M05-L3 on one master | One look at three successive strengths |
+
+**Single-master proofs** use your photo or one approved neutral frame. Every edit starts from the original, holding identity, pose, clothes, framing and base grade constant. Review each version for possible structural drift from generative editing. By default Codex delivers the ordered proofs with a recommendation and waits for your selection. Color-only proofs run separately.
+
+### CLI examples
+
+Run from the skill root and replace sample filenames. Commands produce JSONL plans only. Rendering requires an image tool. The master digest identifies the input file and cannot guarantee pixel alignment in edited outputs. See the [cinematic workflow](references/cinema47.md).
+
+```sh
+python -X utf8 scripts/angles.py plan --model face.png --cinema M04 --cinema-level M-L2 --grade C04-L1
+python -X utf8 scripts/cinema47.py master.png --proof M01 M04 M06 --cinema-level M-L2
+python -X utf8 scripts/cinema47.py master.png --proof M05-L1 M05-L2 M05-L3
+```
 
 ## Photography learning
 
